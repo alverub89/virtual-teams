@@ -27,4 +27,8 @@ export default async () => {
   return new Response(`ok · ${travados.length} run(s) reenfileirado(s)`);
 };
 
-export const config = { schedule: "*/2 * * * *" };
+// Intervalo ajustado propositalmente para >= 5 min (autosuspend do Neon):
+// rodando a cada 2 min o sweeper nunca deixava o compute do Neon suspender
+// por inatividade, gerando ~49 CU-hrs/mes de custo continuo neste ambiente
+// de demonstracao/POC sem trafego real. Ver README > "Custo de compute (Neon)".
+export const config = { schedule: "*/20 * * * *" };
