@@ -70,3 +70,19 @@ Pendências para produção (detalhe em `docs/plano-de-implementacao.md`):
 provisionamento (Neon com o schema canônico, OAuth, provedor de IA), tools
 reais das integrações (GitHub App, board, Atlan, ServiceNow), RLS, rate
 limiting e testes e2e contínuos.
+
+## Custo de compute (Neon)
+
+O Neon suspende o compute do projeto após **5 min de inatividade**. A
+`netlify/functions/sweeper-scheduled.ts` roda em schedule e sempre toca o
+banco (select dos runs travados + checagem de budget de tokens), então seu
+intervalo define o piso de atividade do banco. Rodando a cada 2 min ela nunca
+deixava o compute suspender, gerando consumo contínuo (~49 CU-hrs/mês neste
+ambiente de demonstração/POC, sem tráfego real).
+
+Por isso o schedule foi ajustado propositalmente para `*/20 * * * *`
+(20 min) — sempre acima do limiar de autosuspend de 5 min, para que o Neon
+volte a suspender entre execuções e o billing reflita o uso real. Se este
+projeto ficar sem uso ativo por um período, considere desativar o schedule
+por completo (remover/comentar `export const config` em
+`sweeper-scheduled.ts`) até haver necessidade real do sweeper.
